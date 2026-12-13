@@ -1,0 +1,76 @@
+# Tolerances, required fields and severities for the rule engine.
+#
+# STATUS: every number below is a PLACEHOLDER. The values of chainage_*, length_m,
+# width_m, amount_relative, required_fields and severity are copied from build spec
+# sections 9 and 9.2. The values of section_gap_m, section_min_overlap_m, section_length_m
+# and the matcher block were added during the build to make K06, C05, A05 and the fuzzy
+# fallback configurable. Rules C06, A05 and A06 were added during the build. The team must confirm all of them (open item 5). Nothing here was
+# taken from a code.
+
+tolerances:
+  chainage_block_m: 100     # candidate pairs for the matcher
+  chainage_match_m: 10      # same type inside this gap is a match
+  chainage_report_m: 5      # C04 fires beyond this gap
+  length_m: 0.05
+  width_m: 0.05
+  amount_relative: 0.001
+  project_length_m: null    # fill from the sample DPR; K06 skips the length check while null
+  section_gap_m: 0.5        # K06: ranges further apart than this leave a gap
+  section_min_overlap_m: 1  # C05 and K06: ignore overlaps shorter than this
+  section_length_m: 1.0     # A05: printed section length against end minus start chainage
+
+matcher:
+  fuzzy_threshold: 80       # RapidFuzz token score that merges a pair when Kev is absent
+  fuzzy_review_threshold: 60
+
+required_fields:
+  structure: [chainage_m, structure_type, span_arrangement]
+  section: [from_chainage_m, to_chainage_m, lane_configuration]
+
+# Documents of these roles are "technical schedules" for K01 and K02.
+schedule_roles: [schedule]
+reference_roles: [report, drawing]
+
+severity:
+  C01: Critical
+  C02: Critical
+  C03: Major
+  C04: Major
+  C05: Major
+  C06: Major      # added during the build: BOQ amount differs between two tables
+  K01: Major
+  K02: Major
+  K03: Major
+  K04: Minor
+  K05: Advisory
+  K06: Major
+  A01: Major
+  A02: Major
+  A03: Minor
+  A04: Major
+  A05: Minor      # added during the build: section length against its chainage range
+  A06: Minor      # added during the build: amount in rupees against the same amount in crores
+  # L rules take their severity from code_limits.yaml
+
+rule_names:
+  C01: Structure type conflict
+  C02: Span arrangement conflict
+  C03: Length or width conflict
+  C04: Chainage conflict
+  C05: Lane or carriageway conflict
+  C06: BOQ amount conflict
+  K01: Schedule structure not found elsewhere
+  K02: Structure missing from schedules
+  K03: Summary count mismatch
+  K04: Required field empty
+  K05: Unread or misread content
+  K06: Road section range problem
+  A01: Quantity times rate differs from amount
+  A02: Subtotal or total differs from items
+  A03: Duplicate BOQ item
+  A04: BOQ structure count differs from schedule
+  A05: Section length differs from its chainages
+  A06: Amount differs between rupees and crores
+
+# Rules switched off stay in the list so the report can say so.
+disabled: []

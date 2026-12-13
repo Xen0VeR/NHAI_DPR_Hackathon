@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=DPR Validation Assistant
+Comment=Check a Detailed Project Report: upload, run, review
+Exec=/home/blackwell/Nahi_Project/dprcheck/start_gui.sh
+Path=/home/blackwell/Nahi_Project/dprcheck
+Icon=x-office-document
+Terminal=true
+Categories=Office;

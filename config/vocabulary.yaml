@@ -1,0 +1,221 @@
+# Structure types, header aliases and keywords.
+#
+# STATUS: starting list. The canonical structure types are the "typical entries"
+# named in build spec section 6.12. Aliases and header wordings are generic and
+# must be checked against the sample DPR (open item 4). Matching is done on
+# lower case text with punctuation removed.
+# Mappings accepted from Laya at run time go to cache/alias_cache.yaml, not here.
+
+structure_types:
+  major_bridge:
+    label: Major Bridge
+    aliases: [major bridge, major bridges, mjb]
+  minor_bridge:
+    label: Minor Bridge
+    aliases: [minor bridge, minor bridges, mnb]
+  box_culvert:
+    label: Box Culvert
+    aliases: [box culvert, box culverts, rcc box culvert, box type culvert]
+  pipe_culvert:
+    label: Pipe Culvert
+    aliases: [pipe culvert, pipe culverts, hume pipe culvert, hp culvert, hpc]
+  flyover:
+    label: Flyover
+    aliases: [flyover, flyovers, fly over]
+  rob:
+    label: ROB
+    aliases: [rob, road over bridge, road over bridges, r o b, rail over bridge, railway over bridge]
+  rub:
+    label: RUB
+    aliases: [rub, road under bridge, road under bridges]
+  vup:
+    label: VUP
+    aliases: [vup, vehicular underpass, vehicular under pass, vehicular underpasses,
+              vehicle underpass, vehicle underpasses]
+  lvup:
+    label: LVUP
+    aliases: [lvup, light vehicular underpass, light vehicular under pass, light vehicular underpasses,
+              light vehicle underpass, light vehicle underpasses]
+  pup:
+    label: PUP
+    aliases: [pup, pedestrian underpass, pedestrian under pass, pedestrian underpasses]
+  cup:
+    label: CUP
+    aliases: [cup, cattle underpass, cattle under pass, cattle underpasses]
+
+# Added from the reports in Dpr_reports (December 2026): types and wordings that appear there.
+  slab_culvert:
+    label: Slab Culvert
+    aliases: [slab culvert, slab culverts]
+  svup:
+    label: SVUP
+    aliases: [svup, small vehicular underpass, small vehicular underpasses, small vehicular under pass,
+              small vehicle underpass, small vehicle underpasses]
+  subway:
+    label: Subway
+    aliases: [subway, subways, pedestrian subway]
+  fob:
+    label: Foot Over Bridge
+    aliases: [foot over bridge, foot over bridges, fob, foot overbridge]
+  elevated_structure:
+    label: Elevated Structure
+    aliases: [elevated structure, elevated structures, elevated corridor, elevated road, elevated]
+  interchange:
+    label: Interchange
+    aliases: [interchange, interchanges]
+  underpass:
+    label: Underpass
+    aliases: [underpass, underpasses, under pass]
+  culvert:
+    label: Culvert
+    aliases: [culvert, culverts]
+  viaduct:
+    label: Viaduct
+    aliases: [viaduct, viaducts]
+  vop:
+    label: VOP
+    aliases: [vop, vehicle overpass, vehicle overpasses, vehicular overpass]
+
+# A shape word names a culvert type only when neither the cell nor the caption names a type
+# ("Box" in a table of culverts).
+shape_aliases:
+  box: box_culvert
+  rcc box: box_culvert
+  slab: slab_culvert
+  rcc slab: slab_culvert
+  pipe: pipe_culvert
+  hume pipe: pipe_culvert
+  hp: pipe_culvert
+
+# General types. A cell that names a shape ("Box") is more specific than a caption that
+# only names one of these.
+generic_types: [culvert, underpass]
+
+# General words for structures in a caption. With a chainage column they mark a structure table.
+structure_words: [structure, structures, bridge, bridges, culvert, culverts, underpass, underpasses,
+                  subway, subways, flyover, flyovers, rob, rub, cross drainage]
+
+# Header patterns (regular expressions on the normalised header), tried after the alias table.
+# A span printed over the columns "Nos." | "x" | "Span (m)" is joined by the reader into one column.
+header_patterns:
+  structure:
+    span_arrangement: ['^(?=.*\b(span|arrangement)\b).*\bnos x\b', '\bnos x span\b']
+
+# Words that are ignored in a column header ("Proposed Span Arrangement", "Design Chainage").
+header_modifiers: [proposed, prop, design, tentative, new]
+
+# A caption with one of these words is about work on the existing asset, so it is a proposal:
+# "Reconstruction of Existing Culverts".
+proposal_words: [reconstruction, reconstructed, reconstruct, widening, widened, rehabilitation,
+                 replacement, improvement, upgradation, repair, repairs]
+
+# A header or caption with one of these words is about the existing asset, not the proposal.
+existing_words: [existing, ex, exist]
+
+# Table class by caption keywords. A class is accepted only when the table also carries the
+# columns that the class needs and their cells can be read (extract/tables.py: signature).
+# Without a caption keyword the columns alone decide.
+table_classes:
+  structure_schedule:
+    caption: [schedule of structures, list of structures, details of structures,
+              list of bridges, details of bridges, schedule of bridges,
+              list of culverts, details of culverts, schedule of culverts,
+              cross drainage structures, list of underpasses, structures schedule]
+  section_schedule:
+    caption: [schedule of road sections, road sections, lane configuration,
+              carriageway details, typical cross section schedule, widening schedule,
+              cross section details, tcs schedule, summary of cross sections,
+              schedule of cross sections]
+  boq:
+    caption: [bill of quantities, boq, cost estimate, abstract of cost, detailed estimate]
+  summary_count:
+    caption: [summary of structures, abstract of structures, number of structures,
+              summary of bridges, summary of cross drainage]
+  drawing_list:
+    caption: [list of drawings, drawing list, index of drawings, drawing index]
+
+# Column header -> schema field, per record kind. "none" marks a column that is
+# read but holds no schema field (serial numbers and the like).
+header_aliases:
+  structure:
+    chainage_m: [chainage, design chainage, proposed chainage, location, location km,
+                 chainage km, ch, km, centre chainage, center chainage, culvert location,
+                 bridge location, chainage in km, ch km, ch in km]
+    structure_type: [type of structure, structure type, type,
+                     proposed structure, proposed type of structure, structure, category,
+                     type of culvert, type of underpass, type of underpasses, type of bridge]
+    span_arrangement: [span arrangement, span, proposed span arrangement, span arrangement m,
+                       span arrangement no x length, no and length of span, size, span size,
+                       opening, size of opening, configuration, clear span arrangement,
+                       span arrangement in m]
+    total_length_m: [total length, length, length of structure, total length of structure,
+                     length of bridge, overall length]
+    deck_width_m: [width mcw, deck width, width, total width, overall width, width of structure,
+                   width of deck, carriageway width, total deck width]
+    structure_no: [structure no, structure number, bridge no, culvert no, name, name of structure,
+                   name of bridge, name of river, name of crossing]
+    remarks: [remarks, remark, proposal, improvement proposal, notes]
+    none: [sl no, s no, sr no, sno, serial no, sl, no, type of superstructure, type of sub structure,
+           type of foundation, side, village, road link, section details, clear size, vertical clearance,
+           name of road, super structure, superstructure, skew angle, skew, minimum vertical clearance,
+           type of crossing, culvert crossing type, crossing type]
+  section:
+    from_chainage_m: [from, from km, from chainage, chainage from, start chainage, start, design chainage from]
+    to_chainage_m: [to, to km, to chainage, chainage to, end chainage, end, design chainage to]
+    chainage_range: [chainage, section, stretch, design chainage, chainage km, location]
+    lane_configuration: [lane configuration, lane config, configuration, lanes, no of lanes,
+                         proposed lane configuration, proposed configuration, lane]
+    carriageway_width_m: [carriageway width, width of carriageway, carriageway, cw width,
+                          width, main carriageway width, width of paved carriageway,
+                          paved carriageway width]
+    section_length_m: [length, length km, length m, section length]
+    tcs_type: [tcs, tcs type, type of tcs, tcs no, typical cross section, cross section type,
+               type of cross section]
+    remarks: [remarks, remark, description, descriptions]
+    none: [sl no, s no, sr no, sno, serial no, sl, no, widening side, side]
+  boq_item:
+    item_no: [item no, item, item number, bill no, sl no, s no, sr no, sno, no, boq no, item code]
+    description: [description, description of item, item description, particulars, description of work,
+                  bill description, items, item of work, name of item, description of items,
+                  description of the item, item description and specification]
+    unit: [unit, units, uom]
+    quantity: [quantity, qty, total quantity]
+    rate: [rate, unit rate, rate rs, rate in rs]
+    amount: [amount, amount rs, total amount, amount in rs, cost, total cost]
+    none: [remarks, remark, morth ref, specification, spec ref, reference]
+  summary_count:
+    structure_type: [type of structure, structure type, type, structure, description, particulars, category]
+    count: [nos, no, number, count, total, total nos, total no, numbers, no of structures, quantity,
+            nos of structures, number of structures]
+    none: [sl no, s no, sr no, sno, serial no, sl, remarks, remark]
+  drawing:
+    drawing_no: [drawing no, drg no, dwg no, drawing number, drawing ref, drg number]
+    title: [title, drawing title, description, title of drawing, name of drawing]
+    revision: [rev, revision, rev no, revision no]
+    chainage_m: [chainage, location, chainage km]
+    structure_type: [type of structure, structure type]
+    none: [sl no, s no, sr no, sno, serial no, sl, sheet no, sheets, no of sheets, scale, date, remarks]
+
+# Labels printed inside a drawing title block, used by the native title block reader.
+title_block_labels:
+  drawing_no: [drawing no, drg no, dwg no, drawing number, drg. no, dwg. no]
+  title: [title, drawing title]
+  revision: [rev, revision, rev no]
+
+lane_words:
+  one: 1
+  single: 1
+  two: 2
+  double: 2
+  three: 3
+  four: 4
+  six: 6
+  eight: 8
+
+# Rows that carry a subtotal or total instead of an item (BOQ, summary tables).
+total_keywords:
+  subtotal: [sub total, subtotal, sub-total, total of bill, total for bill, section total]
+  total: [total, grand total, total cost, total amount, total civil cost]
+
+# Units that count objects, for rule A04.
+count_units: [no, nos, number, numbers, each, nr]

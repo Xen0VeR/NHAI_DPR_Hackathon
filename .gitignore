@@ -1,0 +1,25 @@
+# Sample DPR material is confidential: never commit it (spec section 15).
+data/
+cache/
+out/
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+
+# Label files hold text typed from the DPR. Only the format notes are tracked.
+labels/*
+!labels/README.md
+
+# Local model checkouts and weights
+third_party/
+.venvs/
+
+__pycache__/
+*.pyc
+*.egg-info/
+.pytest_cache/
+build/
+dist/
+.streamlit/
+projects/

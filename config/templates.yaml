@@ -1,0 +1,301 @@
+# Finding templates (build spec section 11.2). The text of a finding always comes
+# from here and from extracted values, never from a generative model.
+# "requirement" states the check relied upon. Only L rules cite a code clause,
+# and that text comes from code_limits.yaml.
+
+fixed_label: "Machine generated. Pending officer review."
+missing_value: "(not stated)"
+
+C01:
+  requirement: The same structure must carry the same structure type in every document.
+  message: >
+    Structure type at {chainage} differs.
+    {doc_a}, page {page_a}, {ref_a}: {value_a}.
+    {doc_b}, page {page_b}, {ref_b}: {value_b}.
+  action: >
+    Confirm the structure type at {chainage} and correct {where_a} or {where_b}
+    so that both agree.
+
+C02:
+  requirement: The same structure must carry the same span arrangement in every document.
+  message: >
+    Span arrangement of {structure_type} at {chainage} differs.
+    {doc_a}, page {page_a}, {ref_a}: {value_a}.
+    {doc_b}, page {page_b}, {ref_b}: {value_b}.
+  action: >
+    Reconcile the span arrangement in {where_a} and {where_b} and
+    resubmit the corrected schedule or drawing.
+
+C03:
+  requirement: Length and width of the same structure must agree within the tolerance.
+  message: >
+    {attribute_label} of {structure_type} at {chainage} differs by {difference}
+    (tolerance {tolerance}).
+    {doc_a}, page {page_a}, {ref_a}: {value_a}.
+    {doc_b}, page {page_b}, {ref_b}: {value_b}.
+  action: >
+    Reconcile the {attribute_label_lower} in {where_a} and {where_b} and resubmit the corrected document.
+
+C04:
+  requirement: The chainage of the same structure must agree within the tolerance.
+  message: >
+    Chainage of {structure_type} differs by {difference} (tolerance {tolerance}).
+    {doc_a}, page {page_a}, {ref_a}: {value_a}.
+    {doc_b}, page {page_b}, {ref_b}: {value_b}.
+  action: >
+    Confirm the design chainage of the structure and correct {where_a} or {where_b}.
+
+C05:
+  requirement: Overlapping road sections must carry the same lane configuration and carriageway width.
+  message: >
+    {attribute_label} differs for the overlapping road section {overlap}.
+    {doc_a}, page {page_a}, {ref_a}: {value_a}.
+    {doc_b}, page {page_b}, {ref_b}: {value_b}.
+  action: >
+    Reconcile the {attribute_label_lower} for {overlap} in {where_a} and {where_b}.
+
+C06:
+  requirement: The amount of one BOQ item must be the same wherever the document states it.
+  message: >
+    Amount of item {item_no} ({description}) differs by {difference}.
+    {doc_a}, page {page_a}, {ref_a}: {value_a}.
+    {doc_b}, page {page_b}, {ref_b}: {value_b}.
+  action: >
+    Reconcile the amount of item {item_no} in {where_a} and {where_b}.
+
+K01:
+  requirement: Every structure of a technical schedule must appear in the report or the drawings.
+  message: >
+    {structure_type} at {chainage} is listed in {doc_a}, page {page_a}, {ref_a}
+    but no matching structure was found in {searched}.
+  action: >
+    Add the structure to the report or drawings, or remove it from the schedule
+    if it is not part of the project.
+
+K01_type_not_listed:
+  requirement: Every structure of a technical schedule must appear in the report or the drawings.
+  message: >
+    {n_structures} {structure_type} structures of {doc_a} ({tables}; from page {page_a}) have no match in
+    {searched}: no list of {structure_type} structures was found there. Chainages: {chainages}.
+  action: >
+    Check whether the report or the drawings list the {structure_type} structures elsewhere (a table that
+    was not read, or an annexure). If they do not, add the list or confirm that the schedule is the only
+    record of these structures.
+
+K01_counterpart:
+  requirement: Two tables that carry the same title must list the same structures.
+  message: >
+    {structure_type} at {chainage} is listed in {doc_a}, page {page_a}, {ref_a}
+    but not in {ref_b} (page {page_b} of {doc_b}), which carries the same title.
+  action: >
+    Make {ref_a} and {ref_b} list the same structures, or correct the chainage
+    if the two tables mean the same structure.
+
+K02:
+  requirement: Every structure of the report or the drawings must appear in a technical schedule.
+  message: >
+    {structure_type} at {chainage} appears in {doc_a}, page {page_a}, {ref_a}
+    but in no technical schedule ({searched}).
+  action: >
+    Add the structure to the technical schedule or correct {doc_a}.
+
+K03:
+  requirement: A summary count must equal the number of listed rows of that type.
+  message: >
+    {doc_a}, page {page_a}, {ref_a} states {count_stated}
+    {structure_type} structures. {doc_b}, {ref_b} lists {count_listed}.
+  action: >
+    Correct the summary count or add the missing rows.
+
+K03_none:
+  requirement: A summary count must equal the number of listed rows of that type.
+  message: >
+    {doc_a}, page {page_a}, {ref_a} states counts for {n_types} structure types of which no row
+    was found in the tables read from {doc_b}: {types}.
+  action: >
+    Check where these structures are listed. If the list is on a page that was not read as a
+    table, compare it by hand. Otherwise add the missing lists or correct the summary.
+
+K03_counterpart:
+  requirement: Two summary tables that carry the same title must state the same counts.
+  message: >
+    The number of {structure_type} structures differs between two summary tables.
+    {doc_a}, page {page_a}, {ref_a}: {count_stated}.
+    {doc_b}, page {page_b}, {ref_b}: {count_listed}.
+  action: >
+    Correct the summary so that {ref_a} and {ref_b} state the same number.
+
+K04:
+  requirement: Required fields of a schedule row must be filled.
+  message: >
+    Required field {attribute_label} is empty for {entity} in
+    {doc_a}, page {page_a}, {ref_a}, row {row_no}.
+  action: >
+    Fill in the {attribute_label_lower} for this row and resubmit the schedule.
+
+K05_unread:
+  requirement: Every page must be read before the check is complete.
+  message: >
+    {doc_a}, page {page_a} ({page_type}) could not be read: {reason}.
+    Its content is not covered by any check.
+  action: >
+    Review this page by hand or supply a text version of it.
+
+K05_parse:
+  requirement: Every extracted value must be readable in its expected form.
+  message: >
+    The value of {attribute_label} for {entity} could not be parsed.
+    {doc_a}, page {page_a}, {ref_a}, row {row_no}: "{value_a}".
+  action: >
+    Check the value by hand. It was left out of the automatic comparisons.
+
+K05_parse_many:
+  requirement: Every extracted value must be readable in its expected form.
+  message: >
+    {n_cells} values of {attribute_label} in {doc_a}, {ref_a} (from page {page_a})
+    could not be parsed, for example {examples}.
+  action: >
+    Check these values by hand (rows {rows}). They were left out of the automatic comparisons.
+
+K05_formula:
+  requirement: Every extracted value must be readable in its expected form.
+  message: >
+    {n_cells} cells of {doc_a}, sheet {ref_a} hold formulas without a stored value, {n_broken} of them
+    with a broken reference (#REF!), for example {examples}. The sheet was left out of the checks
+    where these cells are needed.
+  action: >
+    Open the workbook, repair the broken references and recalculate, or remove the sheet if it is a
+    leftover from another estimate.
+
+K05_misread:
+  requirement: Every extracted value must be readable in its expected form.
+  message: >
+    The value of {attribute_label} for {entity} looks misread or cut off.
+    {doc_a}, page {page_a}, {ref_a}: "{value_a}".
+    {doc_b}, page {page_b}, {ref_b}: "{value_b}".
+  action: >
+    Compare both source pages by hand before relying on this value.
+
+K06_overlap:
+  requirement: Road section ranges of one schedule must not overlap.
+  message: >
+    Road sections overlap by {difference} in {doc_a}, page {page_a}, {ref_a}:
+    {value_a} and {value_b}.
+  action: >
+    Correct the chainage ranges so that the sections do not overlap.
+
+K06_gap:
+  requirement: Road section ranges of one schedule must be continuous.
+  message: >
+    Road sections leave a gap of {difference} in {doc_a}, page {page_a}, {ref_a}:
+    between {value_a} and {value_b}.
+  action: >
+    Add the missing section or correct the chainage ranges.
+
+K06_exceeds:
+  requirement: Road section ranges must stay within the project length.
+  message: >
+    Road section {value_a} in {doc_a}, page {page_a}, {ref_a} ends beyond the
+    project length of {project_length}.
+  action: >
+    Correct the end chainage or confirm the project length.
+
+K06_reversed:
+  requirement: The end chainage of a road section must lie after its start chainage.
+  message: >
+    Road section {value_a} in {doc_a}, page {page_a}, {ref_a} ends before it starts.
+  action: >
+    Correct the chainage range of this section.
+
+A01:
+  requirement: The amount of a BOQ item must equal quantity times rate within the tolerance.
+  message: >
+    Item {item_no} in {doc_a}, sheet {ref_a}, row {row_no}: quantity {quantity} x rate {rate}
+    = {expected}, but the amount is {value_a} (difference {difference}).
+  action: >
+    Recompute the amount of item {item_no} and correct the quantity, rate or amount.
+
+A02:
+  requirement: A subtotal or total must equal the sum of its items.
+  message: >
+    "{label}" in {doc_a}, {ref_a}, row {row_no} is {value_a}, but
+    {summed} ({n_items} rows) add up to {expected} (difference {difference}).
+  action: >
+    Recompute the total and correct the items or the total.
+
+A02_named:
+  requirement: A total must equal the sum of the rows that its label names.
+  message: >
+    "{label}" in {doc_a}, page {page_a}, {ref_a}, row {row_no} is {value_a}, but the rows named in its
+    label ({refs}) add up to {expected} (difference {difference}).
+  action: >
+    Correct the total, the rows, or the label of the total if it names the wrong rows.
+
+A03:
+  requirement: A BOQ item should appear only once.
+  message: >
+    Items {item_no} and {item_no_b} in {doc_a} share the description
+    "{description}" and the unit {unit} ({ref_a}, rows {row_no} and {row_no_b}).
+  action: >
+    Check for a duplicated item and merge or remove one entry.
+
+A04:
+  requirement: The number of structures of a type in the BOQ must equal the number in the schedule.
+  message: >
+    {doc_a}, sheet {ref_a}, row {row_no} (item {item_no}) has {count_stated}
+    {structure_type} structures. {doc_b}, {ref_b} lists {count_listed}.
+  action: >
+    Reconcile the BOQ quantity with the technical schedule.
+
+A05:
+  requirement: The length of a road section must equal the difference of its end and start chainage.
+  message: >
+    The length of road section {range} in {doc_a}, page {page_a}, {ref_a}, row {row_no}
+    is printed as {value_a}, but the chainages give {expected} (difference {difference}).
+  action: >
+    Correct the length or the chainages of this section.
+
+A06:
+  requirement: An amount printed in rupees and again in crores or lakhs must be the same amount.
+  message: >
+    "{label}" in {doc_a}, page {page_a}, {ref_a}, row {row_no} is printed as {value_a} rupees
+    and as {value_b} {unit_word}. {value_a} rupees is {expected} {unit_word}.
+  action: >
+    Correct the amount in rupees or the amount in {unit_word} of this row.
+
+L:
+  requirement: "{code}, clause {clause}: {attribute_label} {operator} {limit} {unit}"
+  message: >
+    {attribute_label} of {entity} is {value_a}, which breaks the limit
+    {operator} {limit} {unit} of {code}, clause {clause}.
+    {doc_a}, page {page_a}, {ref_a}.
+  action: "{limit_action}"
+
+attribute_labels:
+  chainage_m: Chainage
+  structure_type: Structure type
+  span_arrangement: Span arrangement
+  total_length_m: Total length
+  deck_width_m: Deck width
+  structure_no: Structure number
+  remarks: Remarks
+  from_chainage_m: Start chainage
+  to_chainage_m: End chainage
+  lane_configuration: Lane configuration
+  carriageway_width_m: Carriageway width
+  section_length_m: Section length
+  item_no: Item number
+  description: Description
+  unit: Unit
+  quantity: Quantity
+  rate: Rate
+  amount: Amount
+  amount_scaled: Amount in crores or lakhs
+  count: Count
+  drawing_no: Drawing number
+  title: Drawing title
+  revision: Revision
+  to_chainage_m: End chainage
+  tcs_type: Cross section type
+  type_text: Form of structure
+  label: Label

@@ -1,0 +1,115 @@
+# Paths, gate thresholds, temperatures and model switches.
+# Relative paths are resolved against the repository root.
+
+paths:
+  data: data
+  cache: cache
+  labels: labels
+  out: out
+  db: dprcheck.db
+
+seed: 20261212
+
+# Document role by file name, first match wins. A data/manifest.yaml file with
+#   roles: {<file name>: schedule | report | drawing | boq | existing | other}
+# "existing" is a document about the site as it is today (Schedule A of a concession
+# agreement, an inventory). Its tables are read but take no part in the checks, which
+# compare what is proposed.
+# overrides this guess. The team confirms the roles for the sample DPR (open item 1).
+doc_roles:
+  existing: ["schedule a ", "schedule a(", "schedule a.", "site of the project", "inventory"]
+  other: ["curve report", "curve data", "alignment report", "alignment data", "traffic survey"]
+  boq: ["boq", "bill of quant", "cost estimate", "estimate"]
+  schedule: ["schedule"]
+  drawing: ["drawing", "drg", "dwg", "plan and profile", "plan & profile", "plan profile", "gad",
+            "cross section", "tcs"]
+  report: ["report", "chapter", "volume", "vol"]
+
+router:
+  min_text_chars: 40          # fewer characters than this means no usable text layer
+  a3_area_pt2: 1003000        # 842 x 1191 points
+  large_page_factor: 1.05     # larger than A3 by this factor counts as a drawing sheet
+  drawing_min_paths: 400      # vector path count that marks a drawing
+  a3_drawing_min_paths: 1500  # an A3 sheet with this many paths is a drawing
+  drawing_max_words_per_path: 0.15   # ruled table pages of real reports reach 0.35 to 0.55
+  table_min_rulings: 8        # ruled line segments that mark a table
+  table_min_aligned_lines: 6  # text lines sharing column starts, when there are no rulings
+  table_min_word_share: 0.5   # a ruled page is a table page when this share of its words is inside the rules
+  scan_image_coverage: 0.6    # one image covering this share of the page is a scan
+  blank_ink_fraction: 0.002   # share of dark pixels below which a scan is blank
+  render_dpi: 150             # for Mirage and for the scan heuristics
+  # Confidence written for a heuristic decision. These are rule strengths, not
+  # calibrated probabilities. A page below unclear_below is sent to Mirage when present.
+  conf_clear: 0.95
+  conf_likely: 0.75
+  conf_unclear: 0.40
+  unclear_below: 0.60
+  vision_min_conf: 0.80       # a vision answer below this does not replace the heuristic guess
+
+reader:
+  ocr_dpi: 300
+  title_block_region: [0.55, 0.60, 1.0, 1.0]   # bottom right crop as x0, y0, x1, y1 fractions
+  join_x_tolerance_pt: 6      # column positions closer than this continue a table
+  caption_search_pt: 90       # look this far above a table for its caption
+  max_paths_for_tables: 2500  # a page with more drawn paths than this is not searched for tables
+
+extract:
+  header_fuzzy_threshold: 88  # RapidFuzz score for the alias fallback
+  column_min_confidence: 0.50 # Laya answers below this are treated as "none"
+  min_parse_share: 0.50       # a table class is accepted when this share of its key cells can be read
+
+# Which adapter serves which role, tried in order. An adapter that cannot load
+# leaves the role to the fallback of that stage (build spec table 1).
+model_roles:
+  vision: [mirage]              # page type on unclear pages, text boxes on drawings
+  ocr: [glmocr, ppstructure]    # scanned tables and title blocks
+  mapper: [laya]                # table class and column mapping when keywords and aliases do not decide
+  judge: [kev, laya]            # mismatch judge
+  matcher: [kev]                # same-structure question of the entity matcher
+# The build spec names Laya for the judge. On the constructed items of
+# `dprcheck eval decisions` Kev-4B answered the mismatch question better than either
+# Laya checkpoint, so Kev is tried first here. Put laya first to follow the spec.
+# These are measurements on constructed items: repeat them on hand labels.
+# To use the small-to-large Kev cascade (two local servers), write `cascade` in
+# place of `kev` above. On the constructed items it gave the same answers as Kev-4B
+# alone, because the small model is rarely confident enough to answer by itself.
+
+# Adapter settings. enabled: auto = use when package and weights are present, off = never.
+# Every other key is passed to the adapter; see the docstring of src/dprcheck/models/<name>.py.
+models:
+  offline: true                 # set HF_HUB_OFFLINE=1: no network once the weights are cached
+  mirage:
+    enabled: auto
+  glmocr:
+    enabled: auto
+  ppstructure:
+    enabled: auto
+  laya:
+    enabled: auto
+    checkpoint: typed-decisions
+    cross_check: false          # also put the same-structure question to Laya; a disagreement -> review
+  cascade:                      # small Kev first, large Kev when the small one is unsure
+    enabled: auto
+    escalate_below: 0.90
+    small: {weights: jaredpalmer/kev-0.8b@v1.0, port: 8718}
+    large: {weights: jaredpalmer/kev-4b@v1.0, port: 8719}
+  kev:
+    enabled: auto
+    weights: jaredpalmer/kev-4b@v1.0   # or jaredpalmer/kev-0.8b@v1.0 (4 GB GPU)
+
+gate:
+  auto_threshold: 0.90     # every model step must reach this
+  match_threshold: 0.80    # entity pairs merged above this
+  review_threshold: 0.50   # pairs between the two are merged and flagged
+  trust_ocr_confidence: false   # false: a finding on a value read by OCR always goes to review
+
+# One temperature per question type, fitted by `dprcheck calibrate`.
+# 1.0 with calibrated: false means the report carries the word "uncalibrated".
+calibration:
+  calibrated: false
+  temperatures:
+    same_structure: 1.0
+    mismatch_class: 1.0
+    column_field: 1.0
+    table_class: 1.0
+    page_type: 1.0

@@ -1,0 +1,51 @@
+# The decision questions put to the models (build spec section 8.6).
+# Wording lives here so it can change without a code change.
+
+table_class:
+  qtype: choice
+  instructions: >
+    The state is the caption and header row of one table from a
+    highway project report. Choose what the table lists.
+  options:
+    structure_schedule: bridges, culverts, underpasses or other structures
+    section_schedule: road sections with lane or width details
+    boq: bill of quantities items with quantity, rate and amount
+    summary_count: a count of structures per type
+    drawing_list: a list of drawings with number and title
+    other: none of the above
+
+column_field:
+  qtype: choice
+  instructions: >
+    The state is one column header and three sample cells from a
+    schedule table. Choose the field that the column holds.
+  options: {}   # built at run time from the schema fields, plus "none"
+
+same_structure:
+  qtype: yesno
+  instructions: >
+    The state holds two records of highway structures taken from two
+    documents of the same project. Answer yes if both describe the
+    same physical structure.
+
+mismatch_class:
+  qtype: choice
+  instructions: >
+    The state gives one attribute and its value as printed in two
+    documents. Choose why the two values differ.
+  options:
+    real_conflict: the two documents state different engineering values
+    format_variant: same value written in another unit or notation
+    rounding: same value at a different precision
+    extraction_error: one value looks misread or cut off
+
+page_type:
+  qtype: choice
+  instructions: Choose the kind of page shown in the image.
+  options:
+    text: running prose
+    table: a table fills most of the page
+    drawing: an engineering drawing with a title block
+    map: a map or alignment plan
+    photo: a photograph
+    blank: no content

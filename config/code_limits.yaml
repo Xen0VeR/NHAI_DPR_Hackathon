@@ -1,0 +1,20 @@
+# Limits from IRC codes and MoRTH requirements. These are data, not code.
+#
+# Every entry must be written and checked by a highway engineer against the
+# current edition of the code. This file is EMPTY on purpose: an empty list
+# disables the L rules. Do not fill it from memory.
+#
+# Template for one entry:
+#
+# - rule_id: L01
+#   attribute: <attribute name in the schema>
+#   applies_when: {<attribute>: <value>}   # optional filter
+#   operator: ">="                         # ">=", "<=", "==", "in"
+#   limit: <number or list>
+#   unit: <unit>
+#   code: <code number and year>
+#   clause: <clause number>
+#   severity: <Critical | Major | Minor | Advisory>
+#   action: <suggested compliance action>
+
+[]
